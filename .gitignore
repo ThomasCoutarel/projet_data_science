@@ -1,0 +1,18 @@
+# Environnements virtuels (Python)
+venv/
+.venv/
+env/
+
+# Fichiers de configuration IDE
+.idea/
+.vscode/
+*.iml
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Données volumineuses (Optionnel mais conseillé en Data Science)
+*.csv
+*.xlsx
+*.ipynb_checkpoints/
