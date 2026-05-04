@@ -1,0 +1,43 @@
+{
+  "best_model": "Gradient Boosting",
+  "metrics": {
+    "Model": "Gradient Boosting",
+    "MAE_train": "1.8166",
+    "RMSE_train": "2.2689",
+    "R\u00b2_train": "0.9994",
+    "MAE_test": "2.5214",
+    "RMSE_test": "3.4",
+    "R\u00b2_test": "0.9987",
+    "MAPE_test": "1.85"
+  },
+  "features": [
+    "TV",
+    "Radio",
+    "Social Media",
+    "Influencer"
+  ],
+  "numerical_features": [
+    "TV",
+    "Radio",
+    "Social Media"
+  ],
+  "categorical_features": [
+    "Influencer"
+  ],
+  "all_feature_names": [
+    "TV",
+    "Radio",
+    "Social Media",
+    "Influencer_Mega",
+    "Influencer_Micro",
+    "Influencer_Nano"
+  ],
+  "target": "Sales",
+  "best_params": {
+    "learning_rate": "0.05",
+    "max_depth": "6",
+    "n_estimators": "200",
+    "subsample": "0.8"
+  },
+  "shap_available": false
+}
