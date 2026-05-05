@@ -1,4 +1,3 @@
-"""Simulateur de scénario — saisie et prédiction en temps réel."""
 import plotly.graph_objects as go
 import streamlit as st
 

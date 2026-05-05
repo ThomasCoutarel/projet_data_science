@@ -1,4 +1,3 @@
-"""Marketing ROI Optimizer — Vue d'ensemble."""
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -153,11 +152,18 @@ with left:
 with right:
     st.markdown('<div class="chart-card"><div class="chart-title">ROI moyen par canal (M€ ventes générées / M€ investis)</div>', unsafe_allow_html=True)
 
+    from sklearn.linear_model import LinearRegression
+    
+    X = df[["TV", "Radio", "Social Media"]].values
+    y = df["Sales"].values
+    lr = LinearRegression().fit(X, y)
+    
     channel_roi = {
-        "TV": round((df["Sales"] / df["TV"].replace(0, 1)).mean(), 2),
-        "Radio": round((df["Sales"] / df["Radio"].replace(0, 1)).mean(), 2),
-        "Social Media": round((df["Sales"] / df["Social Media"].replace(0, 1)).mean(), 2),
+        "TV": round(lr.coef_[0], 2),
+        "Radio": round(lr.coef_[1], 2),
+        "Social Media": round(lr.coef_[2], 2),
     }
+
     sorted_items = sorted(channel_roi.items(), key=lambda kv: kv[1])
     labels_y = [k for k, _ in sorted_items]
     values_x = [v for _, v in sorted_items]

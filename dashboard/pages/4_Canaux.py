@@ -1,4 +1,3 @@
-"""Contribution des canaux — importance des variables et lecture métier."""
 import os
 
 import plotly.graph_objects as go
@@ -135,6 +134,21 @@ with col1:
     st.markdown("</div>", unsafe_allow_html=True)
 
 
+from sklearn.linear_model import LinearRegression
+ 
+# Régression linéaire multiple pour obtenir les vraies contributions
+X = df[["TV", "Radio", "Social Media"]].values
+y = df["Sales"].values
+lr = LinearRegression().fit(X, y)
+ 
+# Coefficients réels = M€ de ventes générées par M€ investi
+roi_tv = round(lr.coef_[0], 2)       # TV : ~3.52x
+roi_radio = round(lr.coef_[1], 2)    # Radio : ~0.14x
+roi_social = round(lr.coef_[2], 2)   # Social Media : ~0.06x
+ 
+# ═══════════════════════════════════════════════════════════════════════════
+ 
+# Ensuite le graphique reste EXACTEMENT identique :
 with col2:
     st.markdown('<div class="chart-card"><div class="chart-title">ROI moyen par canal — M€ de ventes générées par M€ investi</div>', unsafe_allow_html=True)
     roi_data = {"TV": roi_tv, "Radio": roi_radio, "Social Media": roi_social}
@@ -151,6 +165,7 @@ with col2:
     fig.update_layout(**layout)
     st.plotly_chart(fig, use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
+ 
 
 
 with col3:

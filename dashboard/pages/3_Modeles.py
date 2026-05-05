@@ -1,4 +1,3 @@
-"""Comparaison des modèles — performance, stabilité, diagnostic."""
 import os
 
 import pandas as pd

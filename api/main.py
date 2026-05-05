@@ -1,29 +1,3 @@
-"""
-=============================================================================
- API REST - Marketing ROI Optimizer
- Framework : FastAPI
-
- Architecture : Front (Streamlit) → API (ce fichier) → Modèle (.joblib)
-
- ENDPOINTS
- ---------
-   GET  /health      → état du service + modèle chargé
-   GET  /model-info  → métriques + features + meilleurs hyperparamètres
-   POST /predict     → prédiction des ventes pour un mix marketing
-
- GESTION DES ERREURS — couvre les 3 catégories du cahier des charges p.16 :
- ----------------------------------------------------------------------------
-   • Features manquantes      → 422, message indiquant le champ absent
-   • Types incorrects         → 422, message décrivant ce qui a été reçu
-   • Valeurs hors plage       → 422, message avec les bornes attendues
-   • JSON cassé (bonus)       → 422, message expliquant le problème de syntaxe
-
- LANCEMENT
- ---------
-   uvicorn api.main:app --reload --port 8000
-   Documentation auto : http://localhost:8000/docs
-=============================================================================
-"""
 import json
 import os
 from enum import Enum
@@ -35,16 +9,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, model_validator
 
-# ════════════════════════════════════════════════════════════════════════
-#  CHEMINS
-# ════════════════════════════════════════════════════════════════════════
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, "..", "models")
 
 
-# ════════════════════════════════════════════════════════════════════════
-#  BORNES — calibrées sur marketing_and_sales.csv (4566 campagnes)
-# ════════════════════════════════════════════════════════════════════════
 TRAINING_RANGES = {
     "TV":           {"min": 10.00, "max": 100.00, "q1": 11.00, "q99": 100.00},
     "Radio":        {"min":  0.00, "max":  48.87, "q1":  0.68, "q99":  38.22},
@@ -58,9 +27,6 @@ HARD_LIMITS = {
 }
 
 
-# ════════════════════════════════════════════════════════════════════════
-#  CHARGEMENT DU MODÈLE
-# ════════════════════════════════════════════════════════════════════════
 try:
     model = joblib.load(os.path.join(MODEL_DIR, "best_regression_model.joblib"))
     preprocessor = joblib.load(os.path.join(MODEL_DIR, "preprocessor.joblib"))
@@ -73,9 +39,6 @@ except Exception as e:
     print(f"[ERREUR] Chargement du modèle échoué : {e}")
 
 
-# ════════════════════════════════════════════════════════════════════════
-#  SCHÉMAS PYDANTIC
-# ════════════════════════════════════════════════════════════════════════
 class InfluencerType(str, Enum):
     MEGA  = "Mega"
     MACRO = "Macro"
@@ -162,9 +125,7 @@ class ErrorResponse(BaseModel):
     details: list[dict] | str
 
 
-# ════════════════════════════════════════════════════════════════════════
-#  APPLICATION FASTAPI
-# ════════════════════════════════════════════════════════════════════════
+
 app = FastAPI(
     title="Marketing ROI Prediction API",
     description=(
@@ -177,9 +138,6 @@ app = FastAPI(
 )
 
 
-# ════════════════════════════════════════════════════════════════════════
-#  HELPERS POUR LES MESSAGES D'ERREUR
-# ════════════════════════════════════════════════════════════════════════
 def _french_type(value) -> str:
     """Renvoie une description française du type Python reçu."""
     if value is None:
@@ -232,9 +190,6 @@ def _explain_json_syntax(raw_msg: str) -> str:
     return "syntaxe JSON invalide — vérifiez accolades, guillemets et virgules."
 
 
-# ════════════════════════════════════════════════════════════════════════
-#  EXCEPTION HANDLERS — un message personnalisé par cas
-# ════════════════════════════════════════════════════════════════════════
 @app.exception_handler(RequestValidationError)
 async def validation_handler(request: Request, exc: RequestValidationError):
     """
@@ -368,9 +323,6 @@ async def http_handler(request: Request, exc: HTTPException):
     )
 
 
-# ════════════════════════════════════════════════════════════════════════
-#  HELPER MÉTIER — détection d'extrapolation (warnings, pas erreurs)
-# ════════════════════════════════════════════════════════════════════════
 def detect_extrapolation(req: PredictionRequest) -> list[str]:
     warnings = []
     for field, value in [("TV", req.TV), ("Radio", req.Radio),
@@ -390,9 +342,7 @@ def detect_extrapolation(req: PredictionRequest) -> list[str]:
     return warnings
 
 
-# ════════════════════════════════════════════════════════════════════════
-#  ENDPOINTS
-# ════════════════════════════════════════════════════════════════════════
+
 @app.get(
     "/health",
     response_model=HealthResponse,
