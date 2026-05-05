@@ -1,3 +1,4 @@
+"""Contribution des canaux — importance des variables et lecture métier."""
 import os
 
 import plotly.graph_objects as go
@@ -6,6 +7,7 @@ import streamlit as st
 from utils import navbar
 from utils.api import load_data, OUTPUT_DIR, require_api
 from utils.theme import PALETTE, PLOTLY_TEMPLATE, inject_css, kpi_card, page_title
+from sklearn.linear_model import LinearRegression
 
 st.set_page_config(
     page_title="Canaux — Marketing ROI",
@@ -72,9 +74,14 @@ page_title("Importance des variables — Quels canaux contribuent le plus ?")
 corr = df[["TV", "Radio", "Social Media", "Sales"]].corr()["Sales"].drop("Sales")
 top = corr.idxmax()
 bottom = corr.idxmin()
-roi_tv     = round((df["Sales"] / df["TV"].replace(0, 1)).mean(), 2)
-roi_radio  = round((df["Sales"] / df["Radio"].replace(0, 1)).mean(), 2)
-roi_social = round((df["Sales"] / df["Social Media"].replace(0, 1)).mean(), 2)
+
+X = df[["TV", "Radio", "Social Media"]].values
+y = df["Sales"].values
+lr = LinearRegression().fit(X, y)
+ 
+roi_tv = round(lr.coef_[0], 2)       # ~3.52x
+roi_radio = round(lr.coef_[1], 2)    # ~0.14x
+roi_social = round(lr.coef_[2], 2)   # ~0.06x
 
 c1, c2, c3, c4 = st.columns(4)
 kpi_card("Canal le + corrélé aux ventes", f"{top} ({corr.max():.2f})", c1)
